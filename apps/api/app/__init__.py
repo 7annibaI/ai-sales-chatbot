@@ -1,0 +1,1 @@
+"""Futwa AI API application."""
