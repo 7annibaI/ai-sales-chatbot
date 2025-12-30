@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+sqlalchemy
+asyncpg
+alembic
+llama-index
+chromadb
+llama-index-vector-stores-chroma
+llama-index-embeddings-huggingface
+python-multipart
+pydantic-settings
+pyjwt
+passlib[bcrypt]
+python-dotenv
+pytest
+httpx

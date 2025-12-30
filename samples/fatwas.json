@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1",
+    "title": "Ruling on fasting while traveling",
+    "category": "Fasting",
+    "source_name": "Fatawa Book 1",
+    "url": "http://example.com/fatawa1",
+    "page_or_time": "Page 123",
+    "created_at": "2023-10-27T10:00:00Z",
+    "content_ar": "يجوز للمسافر الفطر في نهار رمضان، ويجب عليه القضاء."
+  },
+  {
+     "id": "2",
+     "title": "Prayer in congregation",
+     "category": "Prayer",
+     "source_name": "Fatawa Book 1",
+     "url": "http://example.com/fatawa1",
+     "page_or_time": "Page 45",
+     "created_at": "2023-10-27T10:05:00Z",
+     "content_ar": "صلاة الجماعة واجبة على الرجال القادرين في المسجد."
+  }
+]
