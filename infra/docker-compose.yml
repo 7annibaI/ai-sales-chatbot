@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: futwa-db
+    environment:
+      POSTGRES_USER: futwa
+      POSTGRES_PASSWORD: futwa
+      POSTGRES_DB: futwa
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futwa"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    container_name: futwa-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://futwa:futwa@db:5432/futwa
+      JWT_SECRET: change-this-secret-in-production-please
+      FRONTEND_URL: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+      CHROMA_PERSIST_DIR: /app/chroma_data
+      EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      LLM_PROVIDER: openai
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: gpt-4-turbo-preview
+      LLM_TEMPERATURE: 0.1
+    volumes:
+      - ../apps/api:/app
+      - chroma_data:/app/chroma_data
+      - ../samples:/app/samples
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             python scripts/seed_admin.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+    container_name: futwa-web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    volumes:
+      - ../apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - api
+    command: npm run dev
+
+volumes:
+  postgres_data:
+  chroma_data:
