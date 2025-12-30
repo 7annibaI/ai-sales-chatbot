@@ -1,0 +1,27 @@
+{
+  "name": "@futwa-ai/workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Futwa AI monorepo (web + api + shared)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "docker compose -f infra/docker-compose.yml up --build",
+    "down": "docker compose -f infra/docker-compose.yml down -v",
+    "api:test": "docker compose -f infra/docker-compose.yml run --rm api pytest",
+    "web:test": "docker compose -f infra/docker-compose.yml run --rm web npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/7annibaI/ai-sales-chatbot.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/7annibaI/ai-sales-chatbot/issues"
+  },
+  "homepage": "https://github.com/7annibaI/ai-sales-chatbot#readme"
+}

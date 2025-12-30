@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: futwa
+      POSTGRES_USER: futwa
+      POSTGRES_PASSWORD: futwa
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futwa -d futwa"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ../
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://futwa:futwa@postgres:5432/futwa
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      CHROMA_PERSIST_DIR: ${CHROMA_PERSIST_DIR:-/data/chroma}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      LLM_PROVIDER: ${LLM_PROVIDER:-extractive}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      RAG_SCORE_THRESHOLD: ${RAG_SCORE_THRESHOLD:-0.55}
+      ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL:-admin@futwa.ai}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD:-admin12345}
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma:/data/chroma
+      - ../samples:/samples:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://api:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  chroma:
+

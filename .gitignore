@@ -1,0 +1,15 @@
+.DS_Store
+.env
+
+node_modules/
+.next/
+playwright-report/
+test-results/
+
+__pycache__/
+.pytest_cache/
+*.pyc
+
+pgdata/
+chroma/
+
